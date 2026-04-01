@@ -1,0 +1,212 @@
+ 
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Idaft Jamming by Gollclock</title>
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: Inter, sans-serif;
+    }
+ 
+    body {
+      background: #0f1115;
+      color: white;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      padding: 16px;
+      gap: 12px;
+    }
+ 
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+ 
+    .title {
+      font-size: 24px;
+      font-weight: 700;
+    }
+ 
+    .mode-buttons {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+ 
+    .mode-btn {
+      background: #1b1f27;
+      color: white;
+      border: 1px solid #2d3440;
+      border-radius: 12px;
+      padding: 10px 16px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+ 
+    .mode-btn.active,
+    .mode-btn:hover {
+      background: #2a3140;
+    }
+ 
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      flex: 1;
+      min-height: 0;
+    }
+ 
+    .pad {
+      border: none;
+      border-radius: 18px;
+      font-size: 24px;
+      font-weight: 700;
+      color: white;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.12s ease;
+    }
+ 
+    .pad:active,
+    .pad.active {
+      transform: scale(0.96);
+      opacity: 0.8;
+    }
+ 
+    .play-button {
+      flex-shrink: 0;
+      width: 100%;
+      padding: 14px;
+      border-radius: 18px;
+      border: none;
+      background: white;
+      color: black;
+      font-size: 22px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+ 
+<div class="topbar">
+  <div class="title">Idaft Jamming by Gollclock</div>
+ 
+  <div class="mode-buttons">
+    <button class="mode-btn active" onclick="setMode('default', this)">Default</button>
+    <button class="mode-btn" onclick="setMode('vocals2', this)">Part 2</button>
+    <button class="mode-btn" onclick="setMode('vocals3', this)">Part 3</button>
+    </div>
+</div>
+ 
+<div class="grid" id="pads"></div>
+ 
+<button class="play-button" onclick="toggleMusic()">Play / Stop Song</button>
+ 
+<div id="sounds"></div>
+<audio id="music">
+  <source src="static/music.mp3" type="audio/mp3">
+</audio>
+ 
+<script>
+const padData = [
+  { text: 'Work it', color: '#ff4d4d', key: '1' },
+  { text: 'Make it', color: '#ff4d4d', key: 'q' },
+  { text: 'Do it', color: '#ff8c42', key: 'w' },
+  { text: 'Make us', color: '#ff8c42', key: 'a' },
+  { text: 'Harder', color: '#ffd93d', key: 's' },
+  { text: 'Better', color: '#ffd93d', key: 'z' },
+  { text: 'Faster', color: '#4cd964', key: 'x' },
+  { text: 'Stronger', color: '#4cd964', key: 'e' },
+  { text: 'More than', color: '#34c3ff', key: 'r' },
+  { text: 'Hour', color: '#34c3ff', key: 'd' },
+  { text: 'Our', color: '#7d5cff', key: 'f' },
+  { text: 'Never', color: '#7d5cff', key: 'c' },
+  { text: 'Ever', color: '#ff66c4', key: 'v' },
+  { text: 'After', color: '#ff66c4', key: 't' },
+  { text: 'Work is', color: '#ff4d4d', key: 'g' },
+  { text: 'Over', color: '#ff4d4d', key: 'b' }
+];
+ 
+let currentMode = 'default';
+ 
+const soundMap = {
+  'Work it': { default: 'WorkIt1.wav', vocals2: 'WorkIt2.wav', vocals3: 'WorkIt1.wav' },
+  'Make it': { default: 'MakeIt1.wav', vocals2: 'MakeIt2.wav', vocals3: 'MakeIt1.wav' },
+  'Do it': { default: 'DoIt1.wav', vocals2: 'DoIt2.wav', vocals3: 'DoIt1.wav' },
+  'Make us': { default: 'MakesUs1.wav', vocals2: 'MakesUs2.wav', vocals3: 'MakesUs1.wav' },
+  'Harder': { default: 'Harder1.wav', vocals2: 'Harder2.wav', vocals3: 'Harder1.wav' },
+  'Better': { default: 'Better1.wav', vocals2: 'Better2.wav', vocals3: 'Better1.wav' },
+  'Faster': { default: 'Faster1.wav', vocals2: 'Faster2.wav', vocals3: 'Faster1.wav' },
+  'Stronger': { default: 'Stronger1.wav', vocals2: 'Stronger2.wav', vocals3: 'Stronger1.wav' },
+  'More than': { default: 'MoreThan1.wav', vocals2: 'MoreThan2.wav', vocals3: 'MoreThan3.wav' },
+  'Hour': { default: 'Hour1.wav', vocals2: 'Hour2.wav', vocals3: 'Hour3.wav' },
+  'Our': { default: 'Our1.wav', vocals2: 'Our2.wav', vocals3: 'Our3.wav' },
+  'Never': { default: 'Never1.wav', vocals2: 'Never2.wav', vocals3: 'Never3.wav' },
+  'Ever': { default: 'Ever1.wav', vocals2: 'Ever2.wav', vocals3: 'Ever3.wav' },
+  'After': { default: 'After1.wav', vocals2: 'After2.wav', vocals3: 'After3.wav' },
+  'Work is': { default: 'WorkIs1.wav', vocals2: 'WorkIs2.wav', vocals3: 'WorkIs3.wav' },
+  'Over': { default: 'Over1.wav', vocals2: 'Over2.wav', vocals3: 'Over3.wav' }
+};
+ 
+padData.forEach(pad => {
+  $('#pads').append(`
+    <button class="pad"
+      data-slug="${pad.text}"
+      data-key="${pad.key}"
+      style="background:${pad.color}"
+      onclick="playPad(this)">
+      ${pad.text}<br><small>[${pad.key.toUpperCase()}]</small>
+    </button>
+  `);
+});
+ 
+function setMode(mode, btn) {
+  currentMode = mode;
+  $('.mode-btn').removeClass('active');
+  $(btn).addClass('active');
+}
+ 
+function playPad(el) {
+  const slug = $(el).attr('data-slug');
+  $(el).addClass('active');
+  setTimeout(() => $(el).removeClass('active'), 120);
+ 
+  const file = soundMap[slug][currentMode] || soundMap[slug].default;
+  const audio = new Audio('static/' + file);
+  audio.play();
+}
+ 
+$(document).on('keydown', function(e) {
+  const key = e.key.toLowerCase();
+  const pad = document.querySelector(`.pad[data-key="${key}"]`);
+ 
+  if (pad) {
+    playPad(pad);
+  }
+});
+ 
+function toggleMusic() {
+  const music = document.getElementById('music');
+ 
+  if (music.paused) {
+    music.play();
+  } else {
+    music.pause();
+    music.currentTime = 0;
+  }
+}
+</script>
+ 
+</body>
+</html>
